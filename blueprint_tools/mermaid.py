@@ -95,7 +95,7 @@ def workflow_diagram(wf):
 def pipeline_diagram(pipeline):
     stages = pipeline["stages"]
     lines = ["flowchart LR"]
-    lines += [f"    {pipeline['id']}_{s['id']}[{_q(s['name'])}]" for s in stages]
+    lines += [f"    {pipeline['id']}_{s['id']}[{_q(s.get('name', s['id']))}]" for s in stages]
     chain = " --> ".join(f"{pipeline['id']}_{s['id']}" for s in stages)
     lines.append(f"    {chain}")
     return "\n".join(lines)
@@ -117,14 +117,14 @@ def render_docs(bp):
         "## Pipelines",
     ]
     for pipeline in bp.pipelines:
-        out += ["", f"### {pipeline['name']} (`{pipeline['id']}`)", ""]
+        out += ["", f"### {pipeline.get('name', pipeline['id'])} (`{pipeline['id']}`)", ""]
         if pipeline.get("description"):
             out += [pipeline["description"], ""]
         out.append(_fence(pipeline_diagram(pipeline)))
     out += ["", "## Custom fields", "", "| Key | Name | Type | Options |", "| --- | --- | --- | --- |"]
     for spec in bp.fields:
         options = ", ".join(str(o) for o in spec.get("options", []))
-        out.append(f"| `{spec['key']}` | {spec['name']} | {spec['type']} | {options} |")
+        out.append(f"| `{spec['key']}` | {spec.get('name', spec['key'])} | {spec['type']} | {options} |")
     out += ["", "## Tags", "", "| Tag | Purpose |", "| --- | --- |"]
     out += [f"| `{t['name']}` | {t.get('purpose', '')} |" for t in bp.tags]
     out += ["", "## Workflows"]

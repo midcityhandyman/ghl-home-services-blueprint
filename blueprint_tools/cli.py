@@ -60,6 +60,9 @@ def cmd_simulate(args):
         return 1
     with open(args.scenario, "r", encoding="utf-8") as handle:
         scenario = yaml.safe_load(handle)
+    if not isinstance(scenario, dict):
+        print("Scenario error: scenario file must be a mapping")
+        return 1
     try:
         wf = bp.workflow(scenario["workflow"])
         log, contact = simulate.run(wf, scenario.get("contact"), scenario.get("during_wait"))
